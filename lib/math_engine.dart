@@ -421,7 +421,7 @@ String tex(Node n) => switch (n) {
   Un(op: Op.fact, :final child) => '${tex(child)}!',
   Bin(op: Op.pow, :final left, :final right) => '{${tex(left)}}^{${tex(_strip(right))}}',
   Bin(op: Op.divide, :final left, :final right) =>
-    '\\frac{${tex(_strip(left))}}{${tex(_strip(right))}}',
+    '${tex(left)} / ${tex(right)}', // n/m keeps the digits side by side, as on the plate
   Bin(:final op, :final left, :final right) => '${tex(left)} ${op.rawTex} ${tex(right)}',
   Un() => throw StateError('unknown operator ${n.op}'),
 };

@@ -1,12 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_ui_localizations/firebase_ui_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
+import 'l10n_support.dart';
 import 'router.dart';
 import 'settings.dart';
 
@@ -37,10 +37,7 @@ class EmplakeApp extends ConsumerWidget {
       darkTheme: s.theme(Brightness.dark),
       locale: s.locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        FirebaseUILocalizations.delegate,
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         return MediaQuery(

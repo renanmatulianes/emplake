@@ -1,11 +1,10 @@
-import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
-import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
+import 'l10n_support.dart';
 
 /// Overridden in main() with the instance loaded before runApp.
 final prefsProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError());
@@ -90,33 +89,67 @@ class SettingsController extends Notifier<AppSettings> {
   }
 }
 
+/// A flag drawn with an emoji font of its own (some text fonts draw flags as
+/// boxed letters), in a fixed box because that font loads late on the web.
+class Flag extends StatelessWidget {
+  const Flag(this.emoji, {super.key, this.size = 24});
+  final String emoji;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size * 0.84,
+    child: FittedBox(child: Text(emoji, style: GoogleFonts.notoColorEmoji())),
+  );
+}
+
+/// Shows the current language and opens the list of all of them, each with
+/// its flag and its own name.
 class LanguagePicker extends ConsumerWidget {
   const LanguagePicker({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final current = Localizations.localeOf(context).languageCode;
-    return SegmentedButton<String>(
-      showSelectedIcon: false,
-      segments: [
-        for (final (code, flag, name) in const [('pt', '🇧🇷', 'Português'), ('en', '🇺🇸', 'English')])
-          ButtonSegment(
-            value: code,
-            // The flag uses an explicit emoji font (some text fonts draw it as boxed
-            // letters) inside a fixed box: that font loads late on the web,
-            // and a width measured before that would wrap the label.
-            label: Row(mainAxisSize: MainAxisSize.min, children: [
-              SizedBox(width: 24, height: 20, child: FittedBox(child: Text(flag, style: GoogleFonts.notoColorEmoji()))),
-              const SizedBox(width: 6),
-              Text(name, softWrap: false),
-            ]),
+    final l = AppLocalizations.of(context);
+    final code = Localizations.localeOf(context).languageCode;
+    final current = languages.firstWhere((x) => x.code == code, orElse: () => languages[4]);
+    return OutlinedButton(
+      onPressed: () async {
+        final picked = await showDialog<String>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: Text(l.chooseLanguage),
+            contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            content: SizedBox(
+              width: 520,
+              child: SingleChildScrollView(
+                child: Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final x in languages)
+                    ChoiceChip(
+                      avatar: Flag(x.flag),
+                      showCheckmark: false,
+                      label: Text(x.name),
+                      selected: x.code == code,
+                      onSelected: (_) => Navigator.pop(dialog, x.code),
+                    ),
+                ]),
+              ),
+            ),
+            actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l.close))],
           ),
-      ],
-      selected: {current},
-      onSelectionChanged: (v) {
+        );
+        if (picked == null) return;
         final c = ref.read(settingsProvider.notifier);
-        c.set(ref.read(settingsProvider).copyWith(locale: Locale(v.first)));
+        c.set(ref.read(settingsProvider).copyWith(locale: Locale(picked)));
       },
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Flag(current.flag),
+        const SizedBox(width: 8),
+        Flexible(child: Text(current.name, overflow: TextOverflow.ellipsis)),
+        const SizedBox(width: 4),
+        const Icon(Icons.arrow_drop_down),
+      ]),
     );
   }
 }
@@ -128,7 +161,6 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final s = ref.watch(settingsProvider);
-    final cs = Theme.of(context).colorScheme;
     void set(AppSettings v) => ref.read(settingsProvider.notifier).set(v);
     Widget title(String t) => Padding(
       padding: const EdgeInsets.only(top: 24, bottom: 8),
@@ -204,18 +236,6 @@ class SettingsPage extends ConsumerWidget {
           subtitle: Text(l.soundHint),
           value: s.sound,
           onChanged: (v) => set(s.copyWith(sound: v)),
-        ),
-        title(l.account),
-        Text(l.signedInAs(FirebaseAuth.instance.currentUser?.email ?? '')),
-        const SizedBox(height: 12),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton.tonalIcon(
-            style: FilledButton.styleFrom(foregroundColor: cs.error),
-            icon: const Icon(Icons.logout),
-            label: Text(l.signOut),
-            onPressed: () => FirebaseUIAuth.signOut(context: context),
-          ),
         ),
       ],
     );

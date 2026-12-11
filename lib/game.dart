@@ -1,15 +1,17 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 import 'calculator.dart';
 import 'l10n/app_localizations.dart';
 import 'math_engine.dart';
 import 'onboarding.dart';
+import 'plate_rank.dart';
 import 'repository.dart';
 import 'settings.dart';
 import 'sound.dart';
@@ -22,6 +24,7 @@ class GameState {
     this.number,
     this.cursor = 0,
     this.at = 0,
+    this.filter = -1,
     this.score = 0,
     this.shake = 0,
     this.busy = false,
@@ -39,6 +42,10 @@ class GameState {
   /// symbol is typed (0 = before its first symbol).
   final int cursor, at;
   final int score, shake;
+
+  /// Number difficulty the player asked for: an index of [NumberDifficulty],
+  /// or -1 for any.
+  final int filter;
   final bool busy, exhausted;
   final Check? verdict;
   final CloudError? saveError;
@@ -77,6 +84,7 @@ class GameState {
   /// [verdict], [saveError] and [rejected] are cleared unless passed again.
   GameState copyWith({
     Level? level, String? number, List<List<Op>>? gaps, int? cursor, int? at, int? score, int? shake, //
+    int? filter,
     bool? busy, bool? exhausted, Check? verdict, CloudError? saveError, Op? rejected,
   }) => GameState(
     level: level ?? this.level,
@@ -84,6 +92,7 @@ class GameState {
     gaps: gaps ?? this.gaps,
     cursor: cursor ?? this.cursor,
     at: at ?? this.at,
+    filter: filter ?? this.filter,
     score: score ?? this.score,
     shake: shake ?? this.shake,
     busy: busy ?? this.busy,
@@ -114,15 +123,30 @@ class GameController extends Notifier<GameState> {
     return GameState(
       level: Level.values.asNameMap()[p.getString('level')] ?? Level.easy,
       number: saved != null && RegExp(r'^\d{4}$').hasMatch(saved) ? saved : null,
+      filter: (p.getInt('difficulty') ?? -1).clamp(-1, NumberDifficulty.values.length - 1),
       gaps: _fresh(),
     );
+  }
+
+  /// Chooses how hard the numbers should be: an index of [NumberDifficulty],
+  /// or -1 for any. The current plate stays if it already matches.
+  void setFilter(int filter) {
+    ref.read(prefsProvider).setInt('difficulty', filter);
+    state = state.copyWith(filter: filter, exhausted: false);
+    final n = state.number;
+    if (n == null || !_playable(state.level, n)) {
+      state = state.copyWith(gaps: _fresh(), at: 0);
+      _next();
+    }
   }
 
   // Whether a slot is the one holding "=", which has two sides to type in.
   static bool _hasEq(List<Op> slot) => slot.contains(Op.equals);
 
-  bool _playable(Level l, String n) =>
-      !(_repo.current?.isSolved(l, n) ?? false) && !unsolvable[l]!.contains(n);
+  bool _playable(Level l, String n, [int? filter]) =>
+      !(_repo.current?.isSolved(l, n) ?? false) &&
+      !unsolvable[l]!.contains(n) &&
+      ((filter ?? state.filter) < 0 || difficultyOf(n).index == (filter ?? state.filter));
 
   void attach(Profile p) {
     state = state.copyWith(score: p.score);
@@ -258,6 +282,16 @@ String levelName(AppLocalizations l, Level v) => switch (v) {
   Level.hard => l.levelHard,
 };
 
+/// Name of a number difficulty: an index of [NumberDifficulty], or -1 for any.
+String difficultyName(AppLocalizations l, int index) => switch (index) {
+  0 => l.diffEasy,
+  1 => l.diffMedium,
+  2 => l.diffHard,
+  3 => l.diffVeryHard,
+  4 => l.diffExtreme,
+  _ => l.diffAny,
+};
+
 String opName(AppLocalizations l, Op o) => switch (o) {
   Op.plus => l.opPlus,
   Op.minus => l.opMinus,
@@ -298,8 +332,14 @@ String cloudErrorText(AppLocalizations l, CloudError e) => switch (e) {
   CloudError.unknown => l.cloudUnknown,
 };
 
-String fmt(AppLocalizations l, double v) =>
-    v.abs() >= 1e12 ? v.toStringAsExponential(4) : NumberFormat('0.######', l.localeName).format(v);
+String fmt(AppLocalizations l, double v) {
+  if (v.abs() >= 1e12) return v.toStringAsExponential(4);
+  // The locale's decimal separator is used, but only where the language
+  // writes numbers with the same digits as the plate (and intl knows it).
+  const pattern = '0.######';
+  final local = NumberFormat.localeExists(l.localeName) ? NumberFormat(pattern, l.localeName) : null;
+  return (local != null && local.symbols.ZERO_DIGIT == '0' ? local : NumberFormat(pattern, 'en')).format(v);
+}
 
 class Loading extends StatelessWidget {
   const Loading({super.key, required this.text});
@@ -378,6 +418,28 @@ class _BoardState extends ConsumerState<_Board> {
   /// True while "=" is picked up: the next "_" tapped receives it.
   bool _movingEq = false;
 
+  /// The operator being dragged from the keypad to the display, if any.
+  Op? _dragOp;
+
+  /// While something is picked up, every "_" is shown as a place to drop it.
+  bool get _picking => _movingEq || _dragOp != null;
+
+  /// Points of the last right answer, kept after the next plate is dealt.
+  int _lastPoints = 1;
+
+  /// A finger must scroll the page, so there a key is dragged after a short
+  /// hold; with a mouse it is dragged at once.
+  static final _touch =
+      defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Puts [op] in slot [g], on the side of its "=" given by [after].
+  void _drop(Op op, int g, bool after) {
+    if (op == Op.equals) return _dropEquals(g);
+    setState(() => _dragOp = null);
+    _ctrl.select(g, after: after);
+    playSfx(ref, _ctrl.insert(op) ? Sfx.tap : Sfx.wrong);
+  }
+
   /// True for a moment after a correct answer, while the solved equation stays
   /// on the display so the player sees that it was right.
   bool _celebrating = false;
@@ -386,6 +448,8 @@ class _BoardState extends ConsumerState<_Board> {
   final _lcdKey = GlobalKey(), _equationKey = GlobalKey(), _equalsKey = GlobalKey();
   final _receiptKey = GlobalKey(), _levelKey = GlobalKey(), _opsKey = GlobalKey();
   final _editKey = GlobalKey(), _skipKey = GlobalKey(), _verifyKey = GlobalKey();
+  final _diffKey = GlobalKey();
+  final _digitKeys = List.generate(4, (_) => GlobalKey());
   bool _touring = false;
 
   /// Remembered per account on this device, so each player sees the tour once.
@@ -416,6 +480,7 @@ class _BoardState extends ConsumerState<_Board> {
         TourStep(_equalsKey, (l) => l.tourEqualsTitle, (l) => l.tourEqualsBody),
         TourStep(_receiptKey, (l) => l.tourFormulaTitle, (l) => l.tourFormulaBody),
         TourStep(_levelKey, (l) => l.tourLevelTitle, (l) => l.tourLevelBody),
+        TourStep(_diffKey, (l) => l.tourDifficultyTitle, (l) => l.tourDifficultyBody),
         TourStep(_opsKey, (l) => l.tourOperatorsTitle, (l) => l.tourOperatorsBody),
         TourStep(_editKey, (l) => l.tourEditTitle, (l) => l.tourEditBody),
         TourStep(_skipKey, (l) => l.tourSkipTitle, (l) => l.tourSkipBody),
@@ -436,6 +501,8 @@ class _BoardState extends ConsumerState<_Board> {
   }
 
   Future<void> _verify() async {
+    final before = ref.read(gameProvider);
+    if (before.number != null) _lastPoints = pointsFor(before.level, before.number!);
     final ok = await _ctrl.verify();
     if (!mounted) return;
     playSfx(ref, ok ? Sfx.correct : Sfx.wrong);
@@ -524,7 +591,7 @@ class _BoardState extends ConsumerState<_Board> {
       final bar = Container(
         height: 4,
         width: width,
-        color: lit ? p.ink : p.ink.withValues(alpha: _movingEq ? 0.6 : 0.3),
+        color: lit ? p.ink : p.ink.withValues(alpha: _picking ? 0.6 : 0.3),
       );
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -588,9 +655,9 @@ class _BoardState extends ConsumerState<_Board> {
     // Symbols [from, to) and the "_" that follows them.
     Widget side(int from, int to, bool after) {
       final selected = g == s.cursor && s.at == to;
-      final open = selected || from == to || _movingEq || s.canExtend(g, after);
+      final open = selected || from == to || _picking || s.canExtend(g, after);
       return DragTarget<Op>(
-        onAcceptWithDetails: (_) => _dropEquals(g),
+        onAcceptWithDetails: (d) => _drop(d.data, g, after),
         builder: (context, incoming, _) => Row(mainAxisSize: MainAxisSize.min, children: [
           for (var j = from; j < to; j++) ...[
             if (j == caret) mark(lit: true, blink: true, width: 14),
@@ -608,7 +675,7 @@ class _BoardState extends ConsumerState<_Board> {
                     : () => _movingEq ? _dropEquals(g) : _tap(() => _ctrl.select(g, after: after)),
                 child: mark(
                   lit: selected || incoming.isNotEmpty,
-                  blink: selected && !_movingEq && !locked,
+                  blink: selected && !_picking && !locked,
                 ),
               ),
             ),
@@ -630,12 +697,13 @@ class _BoardState extends ConsumerState<_Board> {
   /// Bottom LCD line: the most relevant message for the current state.
   ({String text, bool alert}) _message(AppLocalizations l, GameState s, Check live) {
     if (s.exhausted) return (text: l.allSolved, alert: false);
-    if (_celebrating) return (text: l.correct(s.level.points), alert: true);
+    if (_celebrating) return (text: l.correct(_lastPoints), alert: true);
+    if (_dragOp != null) return (text: l.dropHint, alert: false);
     if (_movingEq) return (text: l.moveEqualsHint, alert: false);
     if (s.saveError != null) return (text: l.saveError(cloudErrorText(l, s.saveError!)), alert: true);
     if (s.rejected case final op?) return (text: l.cantPlace(op.symbol), alert: true);
     if (s.verdict case final v?) {
-      if (v.solved) return (text: l.correct(s.level.points), alert: false);
+      if (v.solved) return (text: l.correct(_lastPoints), alert: false);
       return (text: v.error != null ? errorText(l, v.error!) : l.wrong(fmt(l, v.left!), fmt(l, v.right!)), alert: true);
     }
     if (live.left != null && live.right != null) {
@@ -698,6 +766,18 @@ class _BoardState extends ConsumerState<_Board> {
               ),
             ),
             const SizedBox(width: 12),
+            if (s.number != null && !s.exhausted) ...[
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l.diffBadge(difficultyName(l, difficultyOf(number).index)).toUpperCase(),
+                    style: p.lcdText(20),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -715,9 +795,19 @@ class _BoardState extends ConsumerState<_Board> {
                 for (var g = 0; g < 5; g++) ...[
                   _slot(g, s, p),
                   if (g < 4)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: SevenSegment(number[g], color: p.ink, glow: p.dark),
+                    // A digit is a large drop target: a symbol dropped on its
+                    // left half goes before it, on its right half after it.
+                    DragTarget<Op>(
+                      onAcceptWithDetails: (d) {
+                        final box = _digitKeys[g].currentContext!.findRenderObject()! as RenderBox;
+                        final right = box.globalToLocal(d.offset).dx + 10 > box.size.width / 2;
+                        right ? _drop(d.data, g + 1, false) : _drop(d.data, g, true);
+                      },
+                      builder: (context, _, _) => Padding(
+                        key: _digitKeys[g],
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: SevenSegment(number[g], color: p.ink, glow: p.dark),
+                      ),
                     ),
                 ],
               ]),
@@ -785,17 +875,61 @@ class _BoardState extends ConsumerState<_Board> {
       ]),
     );
 
-    Widget opKey(Op op) => CalcKey(
-      key: _keypadKeys[op],
-      tooltip: opName(l, op),
-      color: op == Op.equals ? cs.tertiary : p.key,
-      onPressed: locked
-          ? null
-          : () {
-              if (_movingEq) setState(() => _movingEq = false);
-              playSfx(ref, _ctrl.insert(op) ? Sfx.tap : Sfx.wrong);
-            },
-      child: Text(op.symbol, style: const TextStyle(fontSize: 24)),
+    // An operator key: tap it to type at the cursor, or drag it to the display.
+    Widget opKey(Op op) {
+      final key = CalcKey(
+        key: _keypadKeys[op],
+        tooltip: opName(l, op),
+        color: op == Op.equals ? cs.tertiary : p.key,
+        onPressed: locked
+            ? null
+            : () {
+                if (_movingEq) setState(() => _movingEq = false);
+                playSfx(ref, _ctrl.insert(op) ? Sfx.tap : Sfx.wrong);
+              },
+        child: Text(op.symbol, style: const TextStyle(fontSize: 24)),
+      );
+      if (locked) return key;
+      final feedback = Material(
+        type: MaterialType.transparency,
+        child: FractionalTranslation(
+          translation: const Offset(-0.5, -0.9), // just above the pointer, so the finger does not hide it
+          child: Text(op.symbol, style: p.lcdText(60)),
+        ),
+      );
+      void started() => setState(() {
+        _movingEq = false;
+        _dragOp = op;
+      });
+      void ended(DraggableDetails _) => setState(() => _dragOp = null);
+      return _touch
+          ? LongPressDraggable<Op>(
+              data: op,
+              delay: const Duration(milliseconds: 220),
+              dragAnchorStrategy: pointerDragAnchorStrategy,
+              feedback: feedback,
+              onDragStarted: started,
+              onDragEnd: ended,
+              child: key,
+            )
+          : Draggable<Op>(
+              data: op,
+              dragAnchorStrategy: pointerDragAnchorStrategy,
+              feedback: feedback,
+              onDragStarted: started,
+              onDragEnd: ended,
+              child: key,
+            );
+    }
+    // Small engraved caption above each of the two level switches.
+    Widget caption(String t) => Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 2),
+      child: Text(
+        t.toUpperCase(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: engraving, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w800),
+      ),
     );
     Widget label(String t) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -880,15 +1014,28 @@ class _BoardState extends ConsumerState<_Board> {
           const SizedBox(height: 14),
           KeyedSubtree(key: _lcdKey, child: lcd),
           KeyedSubtree(key: _receiptKey, child: receipt),
-          const SizedBox(height: 8),
-          ModeSwitch<Level>(
-            key: _levelKey,
-            values: Level.values,
-            selected: s.level,
-            label: (v) => levelName(l, v),
-            palette: p,
-            onChanged: s.busy || _celebrating ? null : (v) => _tap(() => _ctrl.setLevel(v)),
-          ),
+          const SizedBox(height: 10),
+          Column(key: _levelKey, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            caption(l.toolsLabel),
+            ModeSwitch<Level>(
+              values: Level.values,
+              selected: s.level,
+              label: (v) => levelName(l, v),
+              palette: p,
+              onChanged: s.busy || _celebrating ? null : (v) => _tap(() => _ctrl.setLevel(v)),
+            ),
+          ]),
+          const SizedBox(height: 4),
+          Column(key: _diffKey, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            caption(l.numberLabel),
+            ModeSwitch<int>(
+              values: [-1, for (final d in NumberDifficulty.values) d.index],
+              selected: s.filter,
+              label: (v) => difficultyName(l, v),
+              palette: p,
+              onChanged: s.busy || _celebrating ? null : (v) => _tap(() => _ctrl.setFilter(v)),
+            ),
+          ]),
           const SizedBox(height: 8),
           ...keys,
         ]),
@@ -901,7 +1048,11 @@ class _BoardState extends ConsumerState<_Board> {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 110),
-      child: Center(child: _Shake(trigger: s.shake, child: body)),
+      // The equation reads left to right in every language, Arabic included.
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(child: _Shake(trigger: s.shake, child: body)),
+      ),
     );
   }
 }

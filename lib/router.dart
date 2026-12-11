@@ -5,6 +5,7 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'account_page.dart';
 import 'game.dart';
 import 'history_page.dart';
 import 'l10n/app_localizations.dart';
@@ -13,7 +14,7 @@ import 'math_engine.dart';
 import 'onboarding.dart';
 import 'settings.dart';
 
-const _tabs = ['/game', '/history', null, '/settings']; // null = help dialog
+const _tabs = ['/game', '/history', null, '/account', '/settings']; // null = help dialog
 
 class _AuthChanges extends ChangeNotifier {
   _AuthChanges() {
@@ -39,6 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: '/game', builder: (_, _) => const GamePage()),
           GoRoute(path: '/history', builder: (_, _) => const HistoryPage()),
+          GoRoute(path: '/account', builder: (_, _) => const AccountPage()),
           GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
         ],
       ),
@@ -65,6 +67,7 @@ class _Shell extends StatelessWidget {
       (Icons.calculate, l.navGame),
       (Icons.history_edu, l.navHistory),
       (Icons.help_outline, l.navHelp),
+      (Icons.person, l.navAccount),
       (Icons.settings, l.navSettings),
     ];
     return Scaffold(
@@ -148,6 +151,8 @@ void showHelp(BuildContext context) {
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(l.helpBody),
+            const SizedBox(height: 12),
+            Text(l.helpLevels),
             const SizedBox(height: 16),
             Text(l.helpExample, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),

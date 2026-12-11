@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'math_engine.dart';
+import 'plate_rank.dart';
 
 final authProvider = StreamProvider<User?>((ref) => FirebaseAuth.instance.authStateChanges());
 
@@ -84,7 +85,7 @@ class Repo {
         if (Profile.fromData((await tx.get(_doc)).data()).isSolved(level, number)) return;
         tx.set(_doc, {
           'email': FirebaseAuth.instance.currentUser?.email,
-          'score': FieldValue.increment(level.points),
+          'score': FieldValue.increment(pointsFor(level, number)),
           'solved': {
             level.name: {
               number: {'latex': latex, 'at': FieldValue.serverTimestamp()},
@@ -93,7 +94,7 @@ class Repo {
         }, SetOptions(merge: true));
       }, timeout: _timeout, maxAttempts: 2),
     );
-    p.score += level.points;
+    p.score += pointsFor(level, number);
     p.solved[level]![number] = latex;
   }
 }
@@ -110,3 +111,7 @@ CloudError cloudError(Object? e) {
   const network = ['unavailable', 'deadline-exceeded', 'network', 'offline', 'connection', 'failed to fetch'];
   return network.any(text.contains) ? CloudError.offline : CloudError.unknown;
 }
+
+/// Points for solving [number] with the tools of [level]: fewer tools and a
+/// harder number are both worth more.
+int pointsFor(Level level, String number) => level.points + difficultyOf(number).bonus;

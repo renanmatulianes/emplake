@@ -22,6 +22,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get language => 'Idioma';
 
   @override
+  String get chooseLanguage => 'Escolha o idioma';
+
+  @override
   String get navGame => 'Jogar';
 
   @override
@@ -29,6 +32,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get navHelp => 'Ajuda';
+
+  @override
+  String get navAccount => 'Conta';
 
   @override
   String get navSettings => 'Configurações';
@@ -46,6 +52,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String get levelHard => 'Difícil';
 
   @override
+  String get toolsLabel => 'Ferramentas';
+
+  @override
+  String get numberLabel => 'Dificuldade do número';
+
+  @override
+  String get diffAny => 'Qualquer';
+
+  @override
+  String get diffEasy => 'Fácil';
+
+  @override
+  String get diffMedium => 'Intermediário';
+
+  @override
+  String get diffHard => 'Difícil';
+
+  @override
+  String get diffVeryHard => 'Muito difícil';
+
+  @override
+  String get diffExtreme => 'Dificílimo';
+
+  @override
+  String diffBadge(String name) {
+    return 'Número: $name';
+  }
+
+  @override
   String score(int points) {
     return 'Pontos: $points';
   }
@@ -60,7 +95,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get selectSlotHint =>
-      'Toque em um “_” e depois nos operadores para inseri-los ali.';
+      'Arraste um operador até um “_”, ou toque em um “_” e depois nos operadores.';
+
+  @override
+  String get dropHint => 'Solte em um “_”.';
 
   @override
   String get preview => 'Fórmula renderizada';
@@ -80,13 +118,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clear => 'Limpar';
 
   @override
-  String get undo => 'Remover o último operador do encaixe';
+  String get undo => 'Remover o símbolo antes do cursor';
 
   @override
-  String get prevSlot => 'Encaixe anterior';
+  String get prevSlot => 'Mover o cursor para a esquerda';
 
   @override
-  String get nextSlot => 'Próximo encaixe';
+  String get nextSlot => 'Mover o cursor para a direita';
 
   @override
   String correct(int points) {
@@ -94,7 +132,7 @@ class AppLocalizationsPt extends AppLocalizations {
       points,
       locale: localeName,
       other: '+$points pontos',
-      one: '+1 ponto',
+      one: '+$points ponto',
     );
     return 'Correto! $_temp0';
   }
@@ -105,7 +143,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get allSolved => 'Você resolveu todos os números deste nível!';
+  String get allSolved =>
+      'Não há mais números para resolver com esses dois níveis. Tente outra combinação.';
 
   @override
   String get loading => 'Carregando…';
@@ -157,7 +196,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errNonInteger =>
-      'Divisão não inteira só é permitida no nível Fácil.';
+      'Divisão não inteira só é permitida com as ferramentas do nível Fácil.';
 
   @override
   String get errFactorial =>
@@ -174,12 +213,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String errNotAllowed(String token) {
-    return '“$token” não está disponível neste nível.';
+    return '“$token” não está disponível com essas ferramentas.';
   }
 
   @override
   String cantPlace(String token) {
-    return '“$token” não pode ficar onde o cursor está.';
+    return '“$token” não pode ficar ali.';
   }
 
   @override
@@ -241,7 +280,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get historyTitle => 'Números resolvidos';
 
   @override
-  String get historyEmpty => 'Nenhum número resolvido neste nível ainda.';
+  String get historyEmpty =>
+      'Nenhum número resolvido com essas ferramentas ainda.';
 
   @override
   String totalScore(int points) {
@@ -254,7 +294,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count resolvidos',
-      one: '1 resolvido',
+      one: '$count resolvido',
       zero: 'nenhum resolvido',
     );
     return '$_temp0';
@@ -320,17 +360,141 @@ class AppLocalizationsPt extends AppLocalizations {
   String get signOut => 'Sair';
 
   @override
+  String get guestEnter => 'Jogar sem conta';
+
+  @override
+  String get guestOr =>
+      'ou entre para guardar seu progresso em qualquer aparelho';
+
+  @override
+  String get guestError =>
+      'Não foi possível iniciar a sessão de convidado. Verifique sua conexão e tente de novo.';
+
+  @override
+  String get accountGuestTitle => 'Você está jogando como convidado';
+
+  @override
+  String get accountGuestBody =>
+      'Seu progresso é salvo, mas só neste navegador, e se perde se você sair da sessão de convidado. Entre ou crie uma conta para guardá-lo e jogar em outros aparelhos.';
+
+  @override
+  String get accountSignIn => 'Entrar ou criar uma conta';
+
+  @override
+  String get accountLeaveGuestTitle => 'Sair da sessão de convidado?';
+
+  @override
+  String get accountLeaveGuestBody =>
+      'A pontuação e os números resolvidos desta sessão de convidado serão perdidos.';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get leave => 'Sair';
+
+  @override
+  String get authEmail => 'E-mail';
+
+  @override
+  String get authPassword => 'Senha';
+
+  @override
+  String get authConfirmPassword => 'Confirme a senha';
+
+  @override
+  String get authSignIn => 'Entrar';
+
+  @override
+  String get authRegister => 'Criar conta';
+
+  @override
+  String get authSignInTitle => 'Entrar';
+
+  @override
+  String get authRegisterTitle => 'Criar uma conta';
+
+  @override
+  String get authHaveAccount => 'Já tem uma conta?';
+
+  @override
+  String get authNoAccount => 'Não tem uma conta?';
+
+  @override
+  String get authForgotPassword => 'Esqueceu a senha?';
+
+  @override
+  String get authForgotTitle => 'Redefinir a senha';
+
+  @override
+  String get authForgotHint =>
+      'Informe seu e-mail e enviaremos um link para redefinir a senha.';
+
+  @override
+  String get authResetPassword => 'Enviar link';
+
+  @override
+  String get authGoBack => 'Voltar';
+
+  @override
+  String get authResetSent =>
+      'Enviamos um e-mail com um link para redefinir a senha. Confira sua caixa de entrada.';
+
+  @override
+  String get authGoogle => 'Entrar com o Google';
+
+  @override
+  String get authEmailRequired => 'Informe seu e-mail';
+
+  @override
+  String get authEmailInvalid => 'Informe um e-mail válido';
+
+  @override
+  String get authPasswordRequired => 'Informe sua senha';
+
+  @override
+  String get authConfirmRequired => 'Confirme sua senha';
+
+  @override
+  String get authConfirmMismatch => 'As senhas não são iguais';
+
+  @override
+  String get authWrongPassword => 'E-mail ou senha incorretos';
+
+  @override
+  String get authUserNotFound => 'Não existe conta com este e-mail';
+
+  @override
+  String get authEmailTaken => 'Já existe uma conta com este e-mail';
+
+  @override
+  String get authWeakPassword => 'A senha precisa ter pelo menos 6 caracteres';
+
+  @override
+  String get authDisabled => 'O acesso a esta conta foi desativado';
+
+  @override
+  String get authCredentialInUse => 'Este login já está ligado a outra conta';
+
+  @override
+  String get authUnknownError => 'Algo deu errado. Tente de novo.';
+
+  @override
   String get helpTitle => 'Como jogar';
 
   @override
   String get helpBody =>
-      'Aparece o número de quatro dígitos de uma placa. Mantenha os dígitos na ordem e insira operadores ao redor deles para que a equação fique verdadeira. Dígitos sem nada entre eles formam um único número (4 e 1 formam 41).\n\nCada “_” é um lugar onde cabem símbolos: antes, entre e depois dos dígitos, e dos dois lados do sinal =. Toque em um “_” para selecioná-lo e depois toque nos operadores para inseri-los ali. Sempre que ainda couber outro símbolo depois dos que você colocou, aparece um novo “_”, então dá para encadear símbolos como √( ou )!; combinações impossíveis como ++ são recusadas. Para digitar um símbolo entre outros dois, toque em um deles (ou use as teclas de seta): o cursor vai para o lado dele e o novo símbolo entra exatamente ali. A tecla de apagar remove o símbolo logo antes do cursor. O sinal = está sempre na placa: para movê-lo, arraste-o até outro “_”, ou toque nele e depois em um “_”, ou selecione um “_” e aperte a tecla =.\n\nToque em Verificar para validar a resposta. Respostas corretas valem pontos (Fácil 1, Intermediário 2, Avançado 3, Difícil 4) e aquele número nunca mais aparece naquele nível. Só são sorteadas placas que têm solução. Travou? Pule o número.';
+      'Aparece o número de quatro dígitos de uma placa. Mantenha os dígitos na ordem e coloque operadores ao redor deles para que a equação fique verdadeira. Dígitos sem nada entre eles formam um único número (4 e 1 formam 41).\n\nCada “_” é um lugar onde cabem símbolos: antes, entre e depois dos dígitos, e dos dois lados do sinal =. Arraste um operador até um “_”, ou toque em um “_” e depois nos operadores. Sempre que ainda couber outro símbolo, aparece um novo “_”, então dá para encadear símbolos como √( ou )!; combinações impossíveis como ++ são recusadas. Para pôr um símbolo entre outros dois, toque em um deles (ou use as teclas de seta) e o cursor vai para o lado dele. A tecla de apagar remove o símbolo antes do cursor. O sinal = também pode ser movido: arraste-o até outro “_”.\n\nToque em Verificar para validar a resposta. Se estiver errada, seus símbolos continuam no lugar. Só são sorteadas placas que têm solução, e um número resolvido não volta com as mesmas ferramentas. Travou? Pule o número.';
+
+  @override
+  String get helpLevels =>
+      'Há dois níveis separados. Ferramentas define quais operadores você pode usar: menos operadores é mais difícil e vale mais (Fácil 1, Intermediário 2, Avançado 3, Difícil 4 pontos). Dificuldade do número filtra as placas pelo quanto o número em si é difícil e dá um bônus (Intermediário +1, Difícil +2, Muito difícil +3, Dificílimo +4).';
 
   @override
   String get helpExample => 'Exemplo com 8131:';
 
   @override
-  String get helpOperators => 'Operadores por nível';
+  String get helpOperators => 'Operadores de cada nível de ferramentas';
 
   @override
   String get close => 'Fechar';
@@ -360,14 +524,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tourDisplayBody =>
-      'Aqui ficam os quatro dígitos da placa, na ordem que você deve manter. Acima deles estão o nível e a sua pontuação. A linha de baixo mostra quanto vale cada lado da equação, ou o que há de errado nela.';
+      'Aqui ficam os quatro dígitos da placa, na ordem que você deve manter. Acima deles estão o nível de ferramentas, a dificuldade deste número e a sua pontuação. A linha de baixo mostra quanto vale cada lado da equação, ou o que há de errado nela.';
 
   @override
   String get tourMarksTitle => 'Onde entram os símbolos';
 
   @override
   String get tourMarksBody =>
-      'Cada “_” é um lugar para símbolos. Toque em um para selecioná-lo (ele pisca) e depois toque nos operadores. Quando ainda cabe outro símbolo, aparece um novo “_” ao lado. Para digitar entre dois símbolos, toque em um deles.';
+      'Cada “_” é um lugar para símbolos. Arraste um operador até ele, ou toque nele (ele pisca) e depois nos operadores. Quando ainda cabe outro símbolo, aparece um novo “_” ao lado. Para pôr um símbolo entre outros dois, toque em um deles.';
 
   @override
   String get tourEqualsTitle => 'O sinal de =';
@@ -381,21 +545,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tourFormulaBody =>
-      'Enquanto você digita, a equação é desenhada aqui em notação matemática, com raízes, frações e expoentes, para você conferir se ela significa o que você queria.';
+      'Enquanto você monta a equação, ela é desenhada aqui em notação matemática, com raízes e expoentes, para você conferir se ela significa o que você queria.';
 
   @override
-  String get tourLevelTitle => 'Nível';
+  String get tourLevelTitle => 'Nível de ferramentas';
 
   @override
   String get tourLevelBody =>
-      'Toque ou deslize para escolher o nível. Níveis mais difíceis têm menos operadores e valem mais pontos: Fácil 1, Intermediário 2, Avançado 3, Difícil 4.';
+      'Toque ou deslize para escolher quais operadores você pode usar. Menos operadores é mais difícil e vale mais pontos: Fácil 1, Intermediário 2, Avançado 3, Difícil 4.';
+
+  @override
+  String get tourDifficultyTitle => 'Dificuldade do número';
+
+  @override
+  String get tourDifficultyBody =>
+      'Alguns números são muito mais difíceis do que outros. Escolha o quanto os números devem ser difíceis, ou deixe em Qualquer. Números mais difíceis dão pontos de bônus.';
 
   @override
   String get tourOperatorsTitle => 'Operadores';
 
   @override
   String get tourOperatorsBody =>
-      'Toque em um operador para inseri-lo onde o cursor está. As teclas mudam conforme o nível. Deixe o ponteiro sobre uma tecla, ou segure o dedo nela, para ver o nome.';
+      'Arraste um operador até um “_” do visor, ou toque nele para inseri-lo onde o cursor está. As teclas mudam conforme o nível de ferramentas.';
 
   @override
   String get tourEditTitle => 'Mover e apagar';
@@ -423,5 +594,5 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tourMenuBody =>
-      'Jogar, as placas que você já resolveu, ajuda (onde dá para rever este tour) e configurações: tema, cores, fonte, idioma e som.';
+      'Jogar, os números que você já resolveu, ajuda (onde dá para rever este tour), sua conta e configurações: tema, cores, fonte, idioma e som.';
 }

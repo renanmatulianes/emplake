@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,10 @@ import 'settings.dart';
 
 const groupMembers = ['Renan Matulianes Arnaldo', 'João Augusto Luvizotto'];
 
+/// OAuth web client of the Firebase project (public, like the keys in
+/// firebase_options.dart). Google Identity Services refuses to start without it.
+const googleWebClientId = '78981553218-s4tq06q8vn8bb52361eg2ji8hg9iqm3n.apps.googleusercontent.com';
+
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
@@ -14,9 +19,7 @@ class LoginPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return SignInScreen(
-      // The client ID is only read by the native google_sign_in flow; on the web,
-      // the delivered platform, Firebase opens its own popup and ignores it.
-      providers: [EmailAuthProvider(), GoogleProvider(clientId: '')],
+      providers: [EmailAuthProvider(), GoogleProvider(clientId: googleWebClientId)],
       showPasswordVisibilityToggle: true,
       headerMaxExtent: 200,
       headerBuilder: (context, constraints, _) => const Center(child: _Logo()),
@@ -29,6 +32,26 @@ class LoginPage extends StatelessWidget {
           Text(l.language, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 6),
           const LanguagePicker(),
+          const SizedBox(height: 20),
+          // The game can be played without an account: a guest session is an
+          // anonymous Firebase user, so its progress is saved all the same.
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              icon: const Icon(Icons.play_arrow),
+              label: Text(l.guestEnter),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  await FirebaseAuth.instance.signInAnonymously();
+                } catch (_) {
+                  messenger.showSnackBar(SnackBar(content: Text(l.guestError)));
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(l.guestOr, style: Theme.of(context).textTheme.bodySmall),
         ]),
       ),
       footerBuilder: (context, action) => Padding(

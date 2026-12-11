@@ -5,8 +5,29 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_bn.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fil.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_jv.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_ml.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pnb.dart';
 import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_ta.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_ur.dart';
+import 'app_localizations_vi.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -95,7 +116,28 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('ar'),
+    Locale('bn'),
+    Locale('de'),
+    Locale('es'),
+    Locale('fil'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('jv'),
+    Locale('ko'),
+    Locale('ml'),
+    Locale('pl'),
+    Locale('pnb'),
     Locale('pt'),
+    Locale('ru'),
+    Locale('ta'),
+    Locale('tr'),
+    Locale('ur'),
+    Locale('vi'),
+    Locale('zh'),
   ];
 
   /// No description provided for @appTitle.
@@ -122,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the language'**
+  String get chooseLanguage;
+
   /// No description provided for @navGame.
   ///
   /// In en, this message translates to:
@@ -139,6 +187,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Help'**
   String get navHelp;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
 
   /// No description provided for @navSettings.
   ///
@@ -170,6 +224,60 @@ abstract class AppLocalizations {
   /// **'Hard'**
   String get levelHard;
 
+  /// No description provided for @toolsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get toolsLabel;
+
+  /// No description provided for @numberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Number difficulty'**
+  String get numberLabel;
+
+  /// No description provided for @diffAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get diffAny;
+
+  /// No description provided for @diffEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get diffEasy;
+
+  /// No description provided for @diffMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get diffMedium;
+
+  /// No description provided for @diffHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get diffHard;
+
+  /// No description provided for @diffVeryHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Very hard'**
+  String get diffVeryHard;
+
+  /// No description provided for @diffExtreme.
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme'**
+  String get diffExtreme;
+
+  /// No description provided for @diffBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Number: {name}'**
+  String diffBadge(String name);
+
   /// No description provided for @score.
   ///
   /// In en, this message translates to:
@@ -191,8 +299,14 @@ abstract class AppLocalizations {
   /// No description provided for @selectSlotHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap a “_” mark, then tap operators to insert them there.'**
+  /// **'Drag an operator to a “_”, or tap a “_” and then tap operators.'**
   String get selectSlotHint;
+
+  /// No description provided for @dropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop it on a “_”.'**
+  String get dropHint;
 
   /// No description provided for @preview.
   ///
@@ -227,25 +341,25 @@ abstract class AppLocalizations {
   /// No description provided for @undo.
   ///
   /// In en, this message translates to:
-  /// **'Remove last operator of the slot'**
+  /// **'Remove the symbol before the cursor'**
   String get undo;
 
   /// No description provided for @prevSlot.
   ///
   /// In en, this message translates to:
-  /// **'Previous slot'**
+  /// **'Move the cursor left'**
   String get prevSlot;
 
   /// No description provided for @nextSlot.
   ///
   /// In en, this message translates to:
-  /// **'Next slot'**
+  /// **'Move the cursor right'**
   String get nextSlot;
 
   /// No description provided for @correct.
   ///
   /// In en, this message translates to:
-  /// **'Correct! {points, plural, =1{+1 point} other{+{points} points}}'**
+  /// **'Correct! {points, plural, =1{+{points} point} other{+{points} points}}'**
   String correct(int points);
 
   /// No description provided for @wrong.
@@ -257,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @allSolved.
   ///
   /// In en, this message translates to:
-  /// **'You solved every number at this level!'**
+  /// **'No numbers left to solve with these two levels. Try another combination.'**
   String get allSolved;
 
   /// No description provided for @loading.
@@ -341,7 +455,7 @@ abstract class AppLocalizations {
   /// No description provided for @errNonInteger.
   ///
   /// In en, this message translates to:
-  /// **'Non-integer division is only allowed at the Easy level.'**
+  /// **'Non-integer division is only allowed with the Easy tools.'**
   String get errNonInteger;
 
   /// No description provided for @errFactorial.
@@ -371,13 +485,13 @@ abstract class AppLocalizations {
   /// No description provided for @errNotAllowed.
   ///
   /// In en, this message translates to:
-  /// **'“{token}” is not available at this level.'**
+  /// **'“{token}” is not available with these tools.'**
   String errNotAllowed(String token);
 
   /// No description provided for @cantPlace.
   ///
   /// In en, this message translates to:
-  /// **'“{token}” cannot go where the cursor is.'**
+  /// **'“{token}” cannot go there.'**
   String cantPlace(String token);
 
   /// No description provided for @opPlus.
@@ -497,7 +611,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No solved numbers at this level yet.'**
+  /// **'No solved numbers with these tools yet.'**
   String get historyEmpty;
 
   /// No description provided for @totalScore.
@@ -509,7 +623,7 @@ abstract class AppLocalizations {
   /// No description provided for @solvedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{none solved} =1{1 solved} other{{count} solved}}'**
+  /// **'{count, plural, =0{none solved} =1{{count} solved} other{{count} solved}}'**
   String solvedCount(int count);
 
   /// No description provided for @settingsTitle.
@@ -626,6 +740,234 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get signOut;
 
+  /// No description provided for @guestEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Play without an account'**
+  String get guestEnter;
+
+  /// No description provided for @guestOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or sign in to keep your progress on any device'**
+  String get guestOr;
+
+  /// No description provided for @guestError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start a guest session. Check your connection and try again.'**
+  String get guestError;
+
+  /// No description provided for @accountGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are playing as a guest'**
+  String get accountGuestTitle;
+
+  /// No description provided for @accountGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress is saved, but only in this browser, and it is lost if you leave the guest session. Sign in or create an account to keep it and to play on other devices.'**
+  String get accountGuestBody;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account'**
+  String get accountSignIn;
+
+  /// No description provided for @accountLeaveGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the guest session?'**
+  String get accountLeaveGuestTitle;
+
+  /// No description provided for @accountLeaveGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The score and the solved numbers of this guest session will be lost.'**
+  String get accountLeaveGuestBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmail;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPassword;
+
+  /// No description provided for @authConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get authConfirmPassword;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignIn;
+
+  /// No description provided for @authRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authRegister;
+
+  /// No description provided for @authSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInTitle;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get authHaveAccount;
+
+  /// No description provided for @authNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get authNoAccount;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get authForgotPassword;
+
+  /// No description provided for @authForgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get authForgotTitle;
+
+  /// No description provided for @authForgotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we will send you a link to reset your password.'**
+  String get authForgotHint;
+
+  /// No description provided for @authResetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get authResetPassword;
+
+  /// No description provided for @authGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get authGoBack;
+
+  /// No description provided for @authResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent you an email with a link to reset your password. Check your inbox.'**
+  String get authResetSent;
+
+  /// No description provided for @authGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get authGoogle;
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get authEmailRequired;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authConfirmRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password'**
+  String get authConfirmRequired;
+
+  /// No description provided for @authConfirmMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match'**
+  String get authConfirmMismatch;
+
+  /// No description provided for @authWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password'**
+  String get authWrongPassword;
+
+  /// No description provided for @authUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no account with this email'**
+  String get authUserNotFound;
+
+  /// No description provided for @authEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already an account with this email'**
+  String get authEmailTaken;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The password must have at least 6 characters'**
+  String get authWeakPassword;
+
+  /// No description provided for @authDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to this account has been disabled'**
+  String get authDisabled;
+
+  /// No description provided for @authCredentialInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in is already linked to another account'**
+  String get authCredentialInUse;
+
+  /// No description provided for @authUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get authUnknownError;
+
   /// No description provided for @helpTitle.
   ///
   /// In en, this message translates to:
@@ -635,8 +977,14 @@ abstract class AppLocalizations {
   /// No description provided for @helpBody.
   ///
   /// In en, this message translates to:
-  /// **'A four-digit plate number appears. Keep the digits in their order and insert operators around them so that the equation becomes true. Digits with nothing between them form a single number (4 and 1 make 41).\n\nEvery “_” mark is a place where symbols can go: before, between and after the digits, and on both sides of the = sign. Tap a “_” to select it, then tap operators to insert them there. Whenever another symbol still fits after the ones you placed, a new “_” shows up, so you can chain symbols such as √( or )!; impossible combinations such as ++ are refused. To type a symbol between two others, tap one of them (or use the arrow keys): the cursor moves next to it and the new symbol goes exactly there. The backspace key removes the symbol right before the cursor. The = sign is always on the plate: to move it, drag it to another “_”, or tap it and then tap a “_”, or select a “_” and press the = key.\n\nTap Check to validate your answer. Correct answers score points (Easy 1, Intermediate 2, Advanced 3, Hard 4) and that number never shows up again at that level. Only plates that have a solution are dealt. Stuck? Skip the number.'**
+  /// **'A four-digit plate number appears. Keep the digits in their order and put operators around them so that the equation becomes true. Digits with nothing between them form a single number (4 and 1 make 41).\n\nEvery “_” mark is a place where symbols can go: before, between and after the digits, and on both sides of the = sign. Drag an operator onto a “_”, or tap a “_” and then tap operators. Whenever another symbol still fits, a new “_” shows up, so you can chain symbols such as √( or )!; impossible combinations such as ++ are refused. To put a symbol between two others, tap one of them (or use the arrow keys) and the cursor moves next to it. The backspace key removes the symbol before the cursor. The = sign can be moved too: drag it to another “_”.\n\nTap Check to validate your answer. A wrong answer keeps your symbols in place. Only plates that have a solution are dealt, and a solved number never comes back with the same tools. Stuck? Skip the number.'**
   String get helpBody;
+
+  /// No description provided for @helpLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'There are two separate levels. Tools decides which operators you can use: fewer operators is harder and scores more (Easy 1, Intermediate 2, Advanced 3, Hard 4 points). Number difficulty filters the plates by how hard the number itself is and adds a bonus (Intermediate +1, Hard +2, Very hard +3, Extreme +4).'**
+  String get helpLevels;
 
   /// No description provided for @helpExample.
   ///
@@ -647,7 +995,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpOperators.
   ///
   /// In en, this message translates to:
-  /// **'Operators per level'**
+  /// **'Operators for each tools level'**
   String get helpOperators;
 
   /// No description provided for @close.
@@ -701,7 +1049,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourDisplayBody.
   ///
   /// In en, this message translates to:
-  /// **'The four digits of the plate are here, in the order you must keep. Above them are the level and your score. The bottom line tells you how much each side of the equation is worth, or what is wrong with it.'**
+  /// **'The four digits of the plate are here, in the order you must keep. Above them are the tools level, how hard this number is, and your score. The bottom line tells you how much each side of the equation is worth, or what is wrong with it.'**
   String get tourDisplayBody;
 
   /// No description provided for @tourMarksTitle.
@@ -713,7 +1061,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourMarksBody.
   ///
   /// In en, this message translates to:
-  /// **'Each “_” is a place for symbols. Tap one to select it (it blinks), then tap operators. When another symbol still fits, a new “_” appears beside it. To type between two symbols, tap one of them.'**
+  /// **'Each “_” is a place for symbols. Drag an operator onto it, or tap it (it blinks) and then tap operators. When another symbol still fits, a new “_” appears beside it. To put a symbol between two others, tap one of them.'**
   String get tourMarksBody;
 
   /// No description provided for @tourEqualsTitle.
@@ -737,20 +1085,32 @@ abstract class AppLocalizations {
   /// No description provided for @tourFormulaBody.
   ///
   /// In en, this message translates to:
-  /// **'As you type, your equation is drawn here in mathematical notation, with roots, fractions and exponents, so you can check that it means what you intended.'**
+  /// **'As you build it, your equation is drawn here in mathematical notation, with roots and exponents, so you can check that it means what you intended.'**
   String get tourFormulaBody;
 
   /// No description provided for @tourLevelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Level'**
+  /// **'Tools level'**
   String get tourLevelTitle;
 
   /// No description provided for @tourLevelBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap or slide to choose a level. Harder levels have fewer operators and are worth more points: Easy 1, Intermediate 2, Advanced 3, Hard 4.'**
+  /// **'Tap or slide to choose which operators you can use. Fewer operators is harder and worth more points: Easy 1, Intermediate 2, Advanced 3, Hard 4.'**
   String get tourLevelBody;
+
+  /// No description provided for @tourDifficultyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Number difficulty'**
+  String get tourDifficultyTitle;
+
+  /// No description provided for @tourDifficultyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some numbers are much harder than others. Choose how hard the numbers should be, or leave it on Any. Harder numbers give bonus points.'**
+  String get tourDifficultyBody;
 
   /// No description provided for @tourOperatorsTitle.
   ///
@@ -761,7 +1121,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourOperatorsBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap an operator to insert it where the cursor is. The keys change with the level. Rest the pointer on a key, or long-press it, to see its name.'**
+  /// **'Drag an operator to a “_” on the display, or tap it to insert it where the cursor is. The keys change with the tools level.'**
   String get tourOperatorsBody;
 
   /// No description provided for @tourEditTitle.
@@ -809,7 +1169,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourMenuBody.
   ///
   /// In en, this message translates to:
-  /// **'Play, the plates you have solved, help (where you can see this tour again) and settings: theme, colors, font, language and sound.'**
+  /// **'Play, the numbers you have solved, help (where you can see this tour again), your account and settings: theme, colors, font, language and sound.'**
   String get tourMenuBody;
 }
 
@@ -823,8 +1183,31 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'pt'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'bn',
+    'de',
+    'en',
+    'es',
+    'fil',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'jv',
+    'ko',
+    'ml',
+    'pl',
+    'pnb',
+    'pt',
+    'ru',
+    'ta',
+    'tr',
+    'ur',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -833,10 +1216,52 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'bn':
+      return AppLocalizationsBn();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fil':
+      return AppLocalizationsFil();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'jv':
+      return AppLocalizationsJv();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'ml':
+      return AppLocalizationsMl();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pnb':
+      return AppLocalizationsPnb();
     case 'pt':
       return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'ta':
+      return AppLocalizationsTa();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'ur':
+      return AppLocalizationsUr();
+    case 'vi':
+      return AppLocalizationsVi();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

@@ -22,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
+  String get chooseLanguage => 'Choose the language';
+
+  @override
   String get navGame => 'Play';
 
   @override
@@ -29,6 +32,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navHelp => 'Help';
+
+  @override
+  String get navAccount => 'Account';
 
   @override
   String get navSettings => 'Settings';
@@ -46,6 +52,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get levelHard => 'Hard';
 
   @override
+  String get toolsLabel => 'Tools';
+
+  @override
+  String get numberLabel => 'Number difficulty';
+
+  @override
+  String get diffAny => 'Any';
+
+  @override
+  String get diffEasy => 'Easy';
+
+  @override
+  String get diffMedium => 'Intermediate';
+
+  @override
+  String get diffHard => 'Hard';
+
+  @override
+  String get diffVeryHard => 'Very hard';
+
+  @override
+  String get diffExtreme => 'Extreme';
+
+  @override
+  String diffBadge(String name) {
+    return 'Number: $name';
+  }
+
+  @override
   String score(int points) {
     return 'Score: $points';
   }
@@ -60,7 +95,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectSlotHint =>
-      'Tap a “_” mark, then tap operators to insert them there.';
+      'Drag an operator to a “_”, or tap a “_” and then tap operators.';
+
+  @override
+  String get dropHint => 'Drop it on a “_”.';
 
   @override
   String get preview => 'Rendered formula';
@@ -80,13 +118,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clear => 'Clear';
 
   @override
-  String get undo => 'Remove last operator of the slot';
+  String get undo => 'Remove the symbol before the cursor';
 
   @override
-  String get prevSlot => 'Previous slot';
+  String get prevSlot => 'Move the cursor left';
 
   @override
-  String get nextSlot => 'Next slot';
+  String get nextSlot => 'Move the cursor right';
 
   @override
   String correct(int points) {
@@ -94,7 +132,7 @@ class AppLocalizationsEn extends AppLocalizations {
       points,
       locale: localeName,
       other: '+$points points',
-      one: '+1 point',
+      one: '+$points point',
     );
     return 'Correct! $_temp0';
   }
@@ -105,7 +143,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get allSolved => 'You solved every number at this level!';
+  String get allSolved =>
+      'No numbers left to solve with these two levels. Try another combination.';
 
   @override
   String get loading => 'Loading…';
@@ -157,7 +196,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errNonInteger =>
-      'Non-integer division is only allowed at the Easy level.';
+      'Non-integer division is only allowed with the Easy tools.';
 
   @override
   String get errFactorial => 'Factorial needs a whole number between 0 and 18.';
@@ -173,12 +212,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String errNotAllowed(String token) {
-    return '“$token” is not available at this level.';
+    return '“$token” is not available with these tools.';
   }
 
   @override
   String cantPlace(String token) {
-    return '“$token” cannot go where the cursor is.';
+    return '“$token” cannot go there.';
   }
 
   @override
@@ -240,7 +279,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTitle => 'Solved numbers';
 
   @override
-  String get historyEmpty => 'No solved numbers at this level yet.';
+  String get historyEmpty => 'No solved numbers with these tools yet.';
 
   @override
   String totalScore(int points) {
@@ -253,7 +292,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count solved',
-      one: '1 solved',
+      one: '$count solved',
       zero: 'none solved',
     );
     return '$_temp0';
@@ -319,17 +358,141 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
+  String get guestEnter => 'Play without an account';
+
+  @override
+  String get guestOr => 'or sign in to keep your progress on any device';
+
+  @override
+  String get guestError =>
+      'Could not start a guest session. Check your connection and try again.';
+
+  @override
+  String get accountGuestTitle => 'You are playing as a guest';
+
+  @override
+  String get accountGuestBody =>
+      'Your progress is saved, but only in this browser, and it is lost if you leave the guest session. Sign in or create an account to keep it and to play on other devices.';
+
+  @override
+  String get accountSignIn => 'Sign in or create an account';
+
+  @override
+  String get accountLeaveGuestTitle => 'Leave the guest session?';
+
+  @override
+  String get accountLeaveGuestBody =>
+      'The score and the solved numbers of this guest session will be lost.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authConfirmPassword => 'Confirm password';
+
+  @override
+  String get authSignIn => 'Sign in';
+
+  @override
+  String get authRegister => 'Create account';
+
+  @override
+  String get authSignInTitle => 'Sign in';
+
+  @override
+  String get authRegisterTitle => 'Create an account';
+
+  @override
+  String get authHaveAccount => 'Already have an account?';
+
+  @override
+  String get authNoAccount => 'Don\'t have an account?';
+
+  @override
+  String get authForgotPassword => 'Forgot your password?';
+
+  @override
+  String get authForgotTitle => 'Reset your password';
+
+  @override
+  String get authForgotHint =>
+      'Enter your email and we will send you a link to reset your password.';
+
+  @override
+  String get authResetPassword => 'Send reset link';
+
+  @override
+  String get authGoBack => 'Go back';
+
+  @override
+  String get authResetSent =>
+      'We sent you an email with a link to reset your password. Check your inbox.';
+
+  @override
+  String get authGoogle => 'Sign in with Google';
+
+  @override
+  String get authEmailRequired => 'Enter your email';
+
+  @override
+  String get authEmailInvalid => 'Enter a valid email';
+
+  @override
+  String get authPasswordRequired => 'Enter your password';
+
+  @override
+  String get authConfirmRequired => 'Confirm your password';
+
+  @override
+  String get authConfirmMismatch => 'The passwords do not match';
+
+  @override
+  String get authWrongPassword => 'Wrong email or password';
+
+  @override
+  String get authUserNotFound => 'There is no account with this email';
+
+  @override
+  String get authEmailTaken => 'There is already an account with this email';
+
+  @override
+  String get authWeakPassword => 'The password must have at least 6 characters';
+
+  @override
+  String get authDisabled => 'Access to this account has been disabled';
+
+  @override
+  String get authCredentialInUse =>
+      'This sign-in is already linked to another account';
+
+  @override
+  String get authUnknownError => 'Something went wrong. Try again.';
+
+  @override
   String get helpTitle => 'How to play';
 
   @override
   String get helpBody =>
-      'A four-digit plate number appears. Keep the digits in their order and insert operators around them so that the equation becomes true. Digits with nothing between them form a single number (4 and 1 make 41).\n\nEvery “_” mark is a place where symbols can go: before, between and after the digits, and on both sides of the = sign. Tap a “_” to select it, then tap operators to insert them there. Whenever another symbol still fits after the ones you placed, a new “_” shows up, so you can chain symbols such as √( or )!; impossible combinations such as ++ are refused. To type a symbol between two others, tap one of them (or use the arrow keys): the cursor moves next to it and the new symbol goes exactly there. The backspace key removes the symbol right before the cursor. The = sign is always on the plate: to move it, drag it to another “_”, or tap it and then tap a “_”, or select a “_” and press the = key.\n\nTap Check to validate your answer. Correct answers score points (Easy 1, Intermediate 2, Advanced 3, Hard 4) and that number never shows up again at that level. Only plates that have a solution are dealt. Stuck? Skip the number.';
+      'A four-digit plate number appears. Keep the digits in their order and put operators around them so that the equation becomes true. Digits with nothing between them form a single number (4 and 1 make 41).\n\nEvery “_” mark is a place where symbols can go: before, between and after the digits, and on both sides of the = sign. Drag an operator onto a “_”, or tap a “_” and then tap operators. Whenever another symbol still fits, a new “_” shows up, so you can chain symbols such as √( or )!; impossible combinations such as ++ are refused. To put a symbol between two others, tap one of them (or use the arrow keys) and the cursor moves next to it. The backspace key removes the symbol before the cursor. The = sign can be moved too: drag it to another “_”.\n\nTap Check to validate your answer. A wrong answer keeps your symbols in place. Only plates that have a solution are dealt, and a solved number never comes back with the same tools. Stuck? Skip the number.';
+
+  @override
+  String get helpLevels =>
+      'There are two separate levels. Tools decides which operators you can use: fewer operators is harder and scores more (Easy 1, Intermediate 2, Advanced 3, Hard 4 points). Number difficulty filters the plates by how hard the number itself is and adds a bonus (Intermediate +1, Hard +2, Very hard +3, Extreme +4).';
 
   @override
   String get helpExample => 'Example with 8131:';
 
   @override
-  String get helpOperators => 'Operators per level';
+  String get helpOperators => 'Operators for each tools level';
 
   @override
   String get close => 'Close';
@@ -359,14 +522,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourDisplayBody =>
-      'The four digits of the plate are here, in the order you must keep. Above them are the level and your score. The bottom line tells you how much each side of the equation is worth, or what is wrong with it.';
+      'The four digits of the plate are here, in the order you must keep. Above them are the tools level, how hard this number is, and your score. The bottom line tells you how much each side of the equation is worth, or what is wrong with it.';
 
   @override
   String get tourMarksTitle => 'Where symbols go';
 
   @override
   String get tourMarksBody =>
-      'Each “_” is a place for symbols. Tap one to select it (it blinks), then tap operators. When another symbol still fits, a new “_” appears beside it. To type between two symbols, tap one of them.';
+      'Each “_” is a place for symbols. Drag an operator onto it, or tap it (it blinks) and then tap operators. When another symbol still fits, a new “_” appears beside it. To put a symbol between two others, tap one of them.';
 
   @override
   String get tourEqualsTitle => 'The = sign';
@@ -380,21 +543,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourFormulaBody =>
-      'As you type, your equation is drawn here in mathematical notation, with roots, fractions and exponents, so you can check that it means what you intended.';
+      'As you build it, your equation is drawn here in mathematical notation, with roots and exponents, so you can check that it means what you intended.';
 
   @override
-  String get tourLevelTitle => 'Level';
+  String get tourLevelTitle => 'Tools level';
 
   @override
   String get tourLevelBody =>
-      'Tap or slide to choose a level. Harder levels have fewer operators and are worth more points: Easy 1, Intermediate 2, Advanced 3, Hard 4.';
+      'Tap or slide to choose which operators you can use. Fewer operators is harder and worth more points: Easy 1, Intermediate 2, Advanced 3, Hard 4.';
+
+  @override
+  String get tourDifficultyTitle => 'Number difficulty';
+
+  @override
+  String get tourDifficultyBody =>
+      'Some numbers are much harder than others. Choose how hard the numbers should be, or leave it on Any. Harder numbers give bonus points.';
 
   @override
   String get tourOperatorsTitle => 'Operators';
 
   @override
   String get tourOperatorsBody =>
-      'Tap an operator to insert it where the cursor is. The keys change with the level. Rest the pointer on a key, or long-press it, to see its name.';
+      'Drag an operator to a “_” on the display, or tap it to insert it where the cursor is. The keys change with the tools level.';
 
   @override
   String get tourEditTitle => 'Moving and erasing';
@@ -422,5 +592,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourMenuBody =>
-      'Play, the plates you have solved, help (where you can see this tour again) and settings: theme, colors, font, language and sound.';
+      'Play, the numbers you have solved, help (where you can see this tour again), your account and settings: theme, colors, font, language and sound.';
 }
