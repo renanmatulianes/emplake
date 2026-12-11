@@ -37,6 +37,7 @@ Future<ProviderContainer> game(Map<String, Object> prefs) async {
 
 void main() {
   cloudErrorTests();
+  leftMarkTests();
   group('both sides of "="', () {
     test('place can be limited to one side of "="', () {
       final g = [_, _, [Op.equals], _, _];
@@ -209,5 +210,34 @@ void cloudErrorTests() {
     expect(cloudError(Exception('Failed to get document because the client is offline.')), CloudError.offline);
     expect(cloudError(FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied')), CloudError.denied);
     expect(cloudError(StateError('boom')), CloudError.unknown);
+  });
+}
+
+// Appended: the "_" on the left of symbols already placed.
+void leftMarkTests() {
+  test('a "_" is offered before the first symbol only when something fits there', () async {
+    final c = await game({'number': '8131', 'level': 'hard'});
+    final g = c.read(gameProvider.notifier);
+    g.select(1);
+    g.insert(Op.plus); // 8 + 1
+    expect(c.read(gameProvider).fitsAt(1, 0), isFalse, reason: 'Hard: nothing can stand between 8 and +');
+    expect(c.read(gameProvider).fitsAt(1, 0, Op.lparen), isFalse, reason: '8 ( + 1 is never valid');
+    g.select(0);
+    g.insert(Op.lparen); // ( 8 + 1
+    expect(c.read(gameProvider).fitsAt(1, 0), isTrue, reason: '( 8 ) + 1');
+    expect(c.read(gameProvider).fitsAt(1, 0, Op.rparen), isTrue);
+    g.selectAt(1, 0);
+    expect(g.insert(Op.rparen), isTrue);
+    expect(c.read(gameProvider).gaps[1], [Op.rparen, Op.plus]);
+  });
+
+  test('with more tools the left "_" appears more often', () async {
+    final c = await game({'number': '8131', 'level': 'easy'});
+    final g = c.read(gameProvider.notifier);
+    g.select(1);
+    g.insert(Op.times); // 8 × 1
+    expect(c.read(gameProvider).fitsAt(1, 0), isTrue, reason: '8 ! × 1');
+    expect(c.read(gameProvider).fitsAt(1, 0, Op.fact), isTrue);
+    expect(c.read(gameProvider).fitsAt(1, 0, Op.sqrt), isFalse, reason: '8 √ × 1');
   });
 }

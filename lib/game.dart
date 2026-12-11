@@ -81,6 +81,11 @@ class GameState {
     return level.ops.any((op) => place(number ?? '0000', gaps, g, op, afterEq: side) != null);
   }
 
+  /// Whether [op], or with none any operator of the level, fits exactly
+  /// before symbol [k] of slot [g].
+  bool fitsAt(int g, int k, [Op? op]) => (op == null ? level.ops : [op])
+      .any((o) => place(number ?? '0000', gaps, g, o, exact: k) != null);
+
   /// [verdict], [saveError] and [rejected] are cleared unless passed again.
   GameState copyWith({
     Level? level, String? number, List<List<Op>>? gaps, int? cursor, int? at, int? score, int? shake, //
@@ -432,6 +437,13 @@ class _BoardState extends ConsumerState<_Board> {
   static final _touch =
       defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
 
+  /// Puts [op] exactly before symbol [k] of slot [g].
+  void _dropAt(Op op, int g, int k) {
+    setState(() => _dragOp = null);
+    _ctrl.selectAt(g, k);
+    playSfx(ref, _ctrl.insert(op) ? Sfx.tap : Sfx.wrong);
+  }
+
   /// Puts [op] in slot [g], on the side of its "=" given by [after].
   void _drop(Op op, int g, bool after) {
     if (op == Op.equals) return _dropEquals(g);
@@ -652,6 +664,25 @@ class _BoardState extends ConsumerState<_Board> {
       );
     }
 
+    // A "_" before symbol j. It is there when the cursor is, when some operator
+    // fits before the first symbol of a side, and, while one is being dragged,
+    // wherever that operator fits.
+    Widget before(int j, int from) {
+      final here = j == caret;
+      final dragged = _dragOp;
+      final fits = !locked && (dragged != null ? s.fitsAt(g, j, dragged) : j == from && s.fitsAt(g, j));
+      if (!here && !fits) return const SizedBox.shrink();
+      return DragTarget<Op>(
+        onWillAcceptWithDetails: (d) => d.data != Op.equals,
+        onAcceptWithDetails: (d) => _dropAt(d.data, g, j),
+        builder: (context, incoming, _) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: locked ? null : () => _tap(() => _ctrl.selectAt(g, j)),
+          child: mark(lit: here || incoming.isNotEmpty, blink: here && !_picking, width: 18),
+        ),
+      );
+    }
+
     // Symbols [from, to) and the "_" that follows them.
     Widget side(int from, int to, bool after) {
       final selected = g == s.cursor && s.at == to;
@@ -660,7 +691,7 @@ class _BoardState extends ConsumerState<_Board> {
         onAcceptWithDetails: (d) => _drop(d.data, g, after),
         builder: (context, incoming, _) => Row(mainAxisSize: MainAxisSize.min, children: [
           for (var j = from; j < to; j++) ...[
-            if (j == caret) mark(lit: true, blink: true, width: 14),
+            before(j, from),
             symbol(j),
           ],
           if (open)
